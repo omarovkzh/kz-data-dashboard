@@ -1,0 +1,155 @@
+{
+  "built_at": "2026-12-01T20:17:28+00:00",
+  "attribution": "Bureau of National Statistics of the Agency for Strategic planning and reforms of the Republic of Kazakhstan (stat.gov.kz). Free reuse with a reference to the source: https://stat.gov.kz/en/description/",
+  "sources": [
+    {
+      "key": "wage_region",
+      "title": "Average monthly wage by regions (2010-2026)",
+      "element_id": 56526,
+      "final_url": "https://stat.gov.kz:443/upload/iblock/a1f/df9zcxujvj32imgody4ntv4781mmndjc/Average%20monthly%20wage%20by%20region%20of%20the%20Republic%20of%20Kazakhstan%20(2010-2026).xlsx",
+      "retrieved_at": "2026-12-01T20:03:12+00:00",
+      "sha256": "8fe6a5f7f984b137da30890cdf1b10e524d08f9c4075b708d1e7ae16aebc97b9"
+    },
+    {
+      "key": "real_wage_index",
+      "title": "Index of real wage by region (2010-2026)",
+      "element_id": 101416,
+      "final_url": "https://stat.gov.kz:443/upload/iblock/aef/vx9m87guwm92r4xal6177tuhiyaemut6/Index%20of%20real%20wage%20by%20region%20of%20the%20Republic%20of%20Kazakhstan%20(2010-2026).xlsx",
+      "retrieved_at": "2026-12-01T20:03:13+00:00",
+      "sha256": "e8caa1e6a70080b2df02a1e70beac34d53fa2be5a251300325f42cce88304242"
+    },
+    {
+      "key": "median_wage",
+      "title": "Median wage by types of economic activity and regions",
+      "element_id": 472676,
+      "final_url": "https://stat.gov.kz:443/upload/iblock/1b5/trobr0ytrbxsh5ujd6rsgucghsv8dhmt/Median%20wage%20of%20employees%20by%20types%20of%20economic%20activity%20and%20regions%20in%20the%20Republic%20of%20Kazakhstan%20(2021-2026).xls",
+      "retrieved_at": "2026-12-01T20:03:14+00:00",
+      "sha256": "e0ec95c93394bd7e2fc7c62a7585642791cb112186eb77013429cc86ae0d0518"
+    },
+    {
+      "key": "income",
+      "title": "Average per capita nominal monetary income (year)",
+      "element_id": 48510,
+      "final_url": "https://stat.gov.kz:443/upload/iblock/2ce/90hn6fizlg56wha3qjorgyr464osnh6w/Average%20per%20capita%20nominal%20monetary%20income%20of%20the%20population%20(year).xlsx",
+      "retrieved_at": "2026-12-01T20:03:16+00:00",
+      "sha256": "2f02ae5d9282782ea1fb8f55dfbcf98279e89d2c2249132eb1c6ba0a232efb1d"
+    },
+    {
+      "key": "subsistence_minimum",
+      "title": "The average subsistence level per capita",
+      "element_id": 53779,
+      "final_url": "https://stat.gov.kz:443/upload/iblock/7e8/v4u4k9cg5clhe06n434rcgc0gl6gh4r7/The%20average%20subsistence%20level%20per%20capita%20.xls",
+      "retrieved_at": "2026-12-01T20:03:17+00:00",
+      "sha256": "c0044cde50494670702a53106896ea2969ec2285949886493e07a2cde1eda89f"
+    },
+    {
+      "key": "expenditure",
+      "title": "Household income used for consumption by region",
+      "element_id": 84748,
+      "final_url": "https://stat.gov.kz:443/upload/iblock/794/v6bj5lxb6w5guenkqp8qqoru4aiaobm4/Household%20income%20used%20for%20consumption%20by%20region%20(2001-2025).xlsx",
+      "retrieved_at": "2026-12-01T20:03:18+00:00",
+      "sha256": "6d1f99265d43194445f3d2ade35e668b3e5d27ab9b3cdd8f0593370b6d8d6da9"
+    }
+  ],
+  "indicators": [
+    {
+      "indicator": "consumption_spending",
+      "unit": "KZT per capita per month",
+      "source_id": "expenditure",
+      "period_types": [
+        "year"
+      ],
+      "first_period": "2001-01-01",
+      "last_period": "2025-01-01",
+      "rows": 550,
+      "values": 445,
+      "missing": 105,
+      "estimates": 8
+    },
+    {
+      "indicator": "income_per_capita",
+      "unit": "KZT per month",
+      "source_id": "income",
+      "period_types": [
+        "year"
+      ],
+      "first_period": "2001-01-01",
+      "last_period": "2025-01-01",
+      "rows": 550,
+      "values": 448,
+      "missing": 102,
+      "estimates": 0
+    },
+    {
+      "indicator": "real_wage_index_yoy",
+      "unit": "% of same period of previous year",
+      "source_id": "real_wage_index",
+      "period_types": [
+        "month",
+        "quarter",
+        "year"
+      ],
+      "first_period": "2010-01-01",
+      "last_period": "2026-04-01",
+      "rows": 2684,
+      "values": 2178,
+      "missing": 506,
+      "estimates": 0
+    },
+    {
+      "indicator": "subsistence_minimum",
+      "unit": "KZT per month (annual average)",
+      "source_id": "subsistence_minimum",
+      "period_types": [
+        "year"
+      ],
+      "first_period": "1997-01-01",
+      "last_period": "2025-01-01",
+      "rows": 609,
+      "values": 525,
+      "missing": 84,
+      "estimates": 0
+    },
+    {
+      "indicator": "wage_nominal",
+      "unit": "KZT per month",
+      "source_id": "wage_region",
+      "period_types": [
+        "month",
+        "quarter",
+        "year"
+      ],
+      "first_period": "2010-01-01",
+      "last_period": "2026-04-01",
+      "rows": 2684,
+      "values": 2181,
+      "missing": 503,
+      "estimates": 0
+    }
+  ],
+  "median_wage_by_activity": [
+    {
+      "indicator": "wage_median",
+      "unit": "KZT per month",
+      "source_id": "median_wage",
+      "period_types": [
+        "year"
+      ],
+      "first_period": "2021-01-01",
+      "last_period": "2025-01-01",
+      "rows": 2100,
+      "values": 1956,
+      "missing": 144,
+      "estimates": 0
+    }
+  ],
+  "warnings": {
+    "indicators": [
+      "income_per_capita KZ-10: 1 value(s) in 2021-2021 predate the region's creation in 2022 (retrospective data, kept as published)",
+      "income_per_capita KZ-33: 1 value(s) in 2021-2021 predate the region's creation in 2022 (retrospective data, kept as published)",
+      "income_per_capita KZ-62: 1 value(s) in 2021-2021 predate the region's creation in 2022 (retrospective data, kept as published)",
+      "subsistence_minimum KZ-79: 12 value(s) in 2006-2017 predate the region's creation in 2018 (retrospective data, kept as published)"
+    ],
+    "median_wage_by_activity": []
+  }
+}
