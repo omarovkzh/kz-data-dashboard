@@ -12,6 +12,7 @@ dependencies = [
     "openpyxl>=3.1",  # read .xlsx
     "xlrd>=2.0",  # read legacy .xls (some BNS ".xlsx" downloads are really .xls)
     "requests>=2.32",
+    "shapely>=2.1",  # topology-preserving simplification of region boundaries
 ]
 
 [project.optional-dependencies]

@@ -2,7 +2,7 @@ PYTHON ?= python3.12
 VENV := .venv
 BIN := $(VENV)/bin
 
-.PHONY: install fetch process run test lint format
+.PHONY: install fetch process boundaries run test lint format
 
 install:
 	$(PYTHON) -m venv $(VENV)
@@ -14,6 +14,9 @@ fetch:
 
 process:
 	$(BIN)/python -m pipeline.build
+
+boundaries:
+	$(BIN)/python -m pipeline.boundaries
 
 run:
 	$(BIN)/streamlit run dashboard/app.py
