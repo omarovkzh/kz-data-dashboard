@@ -11,7 +11,13 @@ Explain non-obvious decisions briefly (the owner must be able to discuss them in
 
 ## Architecture rules
 - `pipeline/` downloads, cleans, validates and writes data. `dashboard/` only reads
-  `data/processed/`. The dashboard must never import from `pipeline/` or touch `data/raw/`.
+  `data/processed/` (plus the small `data/reference/regions.csv` for region names). The
+  dashboard must never import from `pipeline/` or touch `data/raw/`.
+- Dashboard code is split: `logic.py`, `formatting.py`, `i18n.py` are pure Python (no
+  Streamlit) and unit-tested; `components/`, `views/`, `app.py` are thin Streamlit wrappers.
+  `app.py` draws the shared sidebar, then runs the page chosen with `st.navigation`.
+- Widgets with a `key` that depend on the language include the language in the key, and the
+  user's choice is stored under language-neutral `sel_*` session keys (see `sidebar.py`).
 - No hardcoded paths: use `pipeline/config.py` (paths derive from the repo root, override with
   the `KZ_DATA_DIR` env var).
 - Region identity: ISO 3166-2:KZ code is the primary key. Names (RU + EN) live in

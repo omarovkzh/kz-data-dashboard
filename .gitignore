@@ -13,6 +13,9 @@ data/raw/*
 # Streamlit local secrets
 .streamlit/secrets.toml
 
+# Local tool configuration
+.claude/
+
 # OS / editors
 .DS_Store
 .idea/
