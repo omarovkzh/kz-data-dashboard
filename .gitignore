@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Raw downloads are reproducible with `make fetch`; processed data IS committed
+data/raw/*
+!data/raw/.gitkeep
+
+# Streamlit local secrets
+.streamlit/secrets.toml
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,36 @@
+[project]
+name = "kz-wages-dashboard"
+version = "0.1.0"
+description = "Interactive dashboard on regional wages in Kazakhstan (open data)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2",
+    "plotly>=5.22",
+    "streamlit>=1.37",
+    "pyarrow>=16.0",
+    "openpyxl>=3.1",  # read .xlsx
+    "xlrd>=2.0",  # read legacy .xls (some BNS ".xlsx" downloads are really .xls)
+    "requests>=2.32",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[tool.setuptools]
+packages = ["pipeline", "dashboard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# E/F: pycodestyle + pyflakes, I: import order, B: bugbear, UP: modern syntax, SIM: simplify
+select = ["E", "F", "I", "B", "UP", "SIM"]
