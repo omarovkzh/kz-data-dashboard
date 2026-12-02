@@ -24,6 +24,8 @@ def parse_income(path: Path) -> pd.DataFrame:
     )
 
 
+SUBSISTENCE_INDICATOR = "subsistence_minimum"
+
 # --- Subsistence minimum (BNS element 53779) -------------------------------------------------
 # The sheet stacks two tables; we read the first (tenge). The second ("as a percentage of the
 # previous year") is derivable and is skipped. Footnote 3: "1997 - 2018 data for the South
@@ -34,7 +36,7 @@ def parse_subsistence_minimum(path: Path) -> pd.DataFrame:
     raw = pd.read_excel(path, sheet_name="ВПМ", header=None)
     return parse_yearly_regional_table(
         raw,
-        indicator="subsistence_minimum",
+        indicator=SUBSISTENCE_INDICATOR,
         unit="KZT per month (annual average)",
         source_id="subsistence_minimum",
         legacy_until={"KZ-61": (2018, "KZ-YUZ")},

@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-01T20:17:28+00:00",
+  "built_at": "2026-12-02T10:12:08+00:00",
   "attribution": "Bureau of National Statistics of the Agency for Strategic planning and reforms of the Republic of Kazakhstan (stat.gov.kz). Free reuse with a reference to the source: https://stat.gov.kz/en/description/",
   "sources": [
     {
@@ -49,6 +49,16 @@
       "final_url": "https://stat.gov.kz:443/upload/iblock/794/v6bj5lxb6w5guenkqp8qqoru4aiaobm4/Household%20income%20used%20for%20consumption%20by%20region%20(2001-2025).xlsx",
       "retrieved_at": "2026-12-01T20:03:18+00:00",
       "sha256": "6d1f99265d43194445f3d2ade35e668b3e5d27ab9b3cdd8f0593370b6d8d6da9"
+    }
+  ],
+  "derived": [
+    {
+      "indicator": "wage_to_subsistence",
+      "formula": "wage_nominal (yearly) / subsistence_minimum (yearly)",
+      "inputs": [
+        "wage_nominal",
+        "subsistence_minimum"
+      ]
     }
   ],
   "indicators": [
@@ -124,6 +134,20 @@
       "rows": 2684,
       "values": 2181,
       "missing": 503,
+      "estimates": 0
+    },
+    {
+      "indicator": "wage_to_subsistence",
+      "unit": "x subsistence minimum",
+      "source_id": "derived",
+      "period_types": [
+        "year"
+      ],
+      "first_period": "2010-01-01",
+      "last_period": "2025-01-01",
+      "rows": 336,
+      "values": 291,
+      "missing": 45,
       "estimates": 0
     }
   ],

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from pipeline import config
+from pipeline import config, derive
 from pipeline.fetch import MANIFEST_NAME
 from pipeline.parsers.median_wage import parse_median_wage
 from pipeline.parsers.real_wage import parse_real_wage_index
@@ -58,6 +58,7 @@ def build_tables(raw_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Parse all raw files; return (indicators, median wage by activity)."""
     parts = [parser(raw_file(key, raw_dir)) for key, parser in INDICATOR_PARSERS.items()]
     indicators = pd.concat(parts, ignore_index=True)
+    indicators = pd.concat([indicators, derive.derive_wage_to_subsistence(indicators)])
     indicators = indicators.sort_values(
         ["indicator", "region_code", "period_type", "period"], ignore_index=True
     )
@@ -125,6 +126,13 @@ def build_all(
         "sources": [
             {k: s[k] for k in ("key", "title", "element_id", "final_url", "retrieved_at", "sha256")}
             for s in sources
+        ],
+        "derived": [
+            {
+                "indicator": derive.INDICATOR,
+                "formula": derive.FORMULA,
+                "inputs": list(derive.INPUTS),
+            }
         ],
         "indicators": summarize(indicators),
         "median_wage_by_activity": summarize(median),

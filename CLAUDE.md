@@ -24,6 +24,8 @@ Explain non-obvious decisions briefly (the owner must be able to discuss them in
   `data/reference/regions.csv`. Never join on raw region names; use the alias table.
 - Processed data is one long table: `region_code, indicator, period, period_type, value,
   unit, status, source_id`.
+- Derived indicators (currently `wage_to_subsistence`) are computed in `pipeline/derive.py`,
+  carry `source_id="derived"`, and are labelled as the dashboard's own calculation in the UI.
 - Never invent, interpolate or backfill data. Missing values stay missing, with a `status`
   (`missing`, `confidential`, `estimate`, `ok`), and are documented on the methodology page.
 - Boundary changes (Turkistan/Shymkent 2018; Abay, Zhetisu, Ulytau 2022) are shown as breaks,

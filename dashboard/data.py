@@ -23,6 +23,11 @@ def load_indicators() -> pd.DataFrame:
 
 
 @st.cache_data
+def load_median() -> pd.DataFrame:
+    return pd.read_parquet(config.MEDIAN_FILE)
+
+
+@st.cache_data
 def load_regions() -> pd.DataFrame:
     return pd.read_csv(config.REGIONS_FILE, dtype=str, keep_default_na=False)
 

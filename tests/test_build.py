@@ -41,6 +41,10 @@ def test_build_writes_parquet_and_metadata(raw_dir: Path, tmp_path: Path) -> Non
         "income_per_capita",
         "subsistence_minimum",
         "consumption_spending",
+        "wage_to_subsistence",  # derived from wage and subsistence minimum
+    }
+    assert set(indicators.loc[indicators["indicator"] == "wage_to_subsistence", "source_id"]) == {
+        "derived"
     }
     assert "category" in median.columns and "category" not in indicators.columns
     assert pd.api.types.is_datetime64_any_dtype(indicators["period"])

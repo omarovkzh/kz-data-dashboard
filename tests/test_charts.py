@@ -263,3 +263,108 @@ def test_every_indicator_and_period_type_builds_all_three_figures(real) -> None:
                 fig_map = charts.regional_map_figure(snap, f, names, lang, geojson)
                 assert len(fig_map.data[1].locations) == 20
                 assert len(fig_map.data[2].lon) == 3  # Astana, Almaty city, Shymkent
+
+
+# --- region profile figures ----------------------------------------------------------------
+
+
+def profile_df() -> pd.DataFrame:
+    rows = []
+    for year in (2017, 2018, 2019, 2020):
+        for code, scale in (("KZ", 1.0), ("KZ-1", 2.0)):
+            for indicator, value in (
+                ("wage_nominal", 400.0 * scale),
+                ("income_per_capita", 200.0 * scale),
+                ("subsistence_minimum", 50.0),
+                ("wage_to_subsistence", 8.0 * scale),
+                ("real_wage_index_yoy", 104.0 if year % 2 else 97.0),
+            ):
+                missing = indicator == "income_per_capita" and year == 2018 and code == "KZ-1"
+                rows.append((indicator, "year", f"{year}-01-01", code, None if missing else value))
+    df = pd.DataFrame(rows, columns=["indicator", "period_type", "period", "region_code", "value"])
+    df["period"] = pd.to_datetime(df["period"])
+    df["value"] = df["value"].astype(float)
+    return df
+
+
+def test_wage_vs_subsistence_has_three_labelled_series_and_keeps_gaps() -> None:
+    fig = charts.wage_vs_subsistence_figure(profile_df(), "KZ-1", NAMES, "en")
+    assert [t.name for t in fig.data] == [
+        "Average wage",
+        "Per capita income",
+        "Subsistence minimum",
+    ]
+    income = fig.data[1]
+    assert pd.isna(income.y[1]) and income.connectgaps is False  # 2018 is missing
+    assert len(fig.layout.shapes) == 1  # 2018 boundary line; 2022 is outside the data
+
+
+def test_ratio_chart_shows_region_and_country_or_only_the_country() -> None:
+    region = charts.ratio_figure(profile_df(), "KZ-1", NAMES, "en")
+    assert [t.name for t in region.data] == ["Alpha", "Republic"]
+    assert region.data[1].line.dash == "dash"
+    assert "16.0 ×" in region.data[0].text[0]
+    only_country = charts.ratio_figure(profile_df(), "KZ", NAMES, "en")
+    assert [t.name for t in only_country.data] == ["Republic"]
+
+
+def test_real_wage_bars_start_at_100_and_colour_growth_and_decline() -> None:
+    fig = charts.real_wage_figure(profile_df(), "KZ-1", NAMES, "en")
+    bar, national = fig.data
+    assert bar.base == 100
+    assert list(bar.y) == [4.0, -3.0, 4.0, -3.0]  # 2017..2020: deviations from 100
+    assert list(bar.marker.color) == [
+        charts.PALETTE[0],
+        charts.PALETTE[1],
+        charts.PALETTE[0],
+        charts.PALETTE[1],
+    ]
+    assert list(national.y) == [104.0, 97.0, 104.0, 97.0]  # actual values on the same axis
+    assert len(charts.real_wage_figure(profile_df(), "KZ", NAMES, "en").data) == 1
+
+
+def median_df() -> pd.DataFrame:
+    rows = [
+        ("KZ-1", "Total", 300.0),
+        ("KZ-1", "Education", 200.0),
+        ("KZ-1", "Construction", 500.0),
+        ("KZ-1", "Mining and quarrying", float("nan")),
+        ("KZ-2", "Education", 999.0),
+    ]
+    df = pd.DataFrame(rows, columns=["region_code", "category", "value"])
+    df["period"] = pd.Timestamp("2025-01-01")
+    return df
+
+
+def test_median_by_activity_sorts_translates_and_reports_the_total() -> None:
+    fig = charts.median_by_activity_figure(median_df(), "KZ-1", 2025, "ru")
+    assert fig is not None
+    bar = fig.data[0]
+    assert list(bar.y) == ["Образование", "Строительство"]  # ascending; Total and gaps excluded
+    assert list(bar.x) == [200.0, 500.0]
+    assert "300" in fig.layout.title.text and "2025" in fig.layout.title.text
+
+
+def test_median_by_activity_is_none_without_data() -> None:
+    assert charts.median_by_activity_figure(median_df(), "KZ-3", 2025, "en") is None
+    assert charts.median_by_activity_figure(median_df(), "KZ-1", 2019, "en") is None
+
+
+def test_every_real_activity_has_a_russian_label() -> None:
+    from dashboard.i18n import ACTIVITIES_RU
+
+    median = pd.read_parquet(config.MEDIAN_FILE)
+    assert set(median["category"]) == set(ACTIVITIES_RU)
+
+
+def test_profile_figures_build_for_every_region_on_the_real_data(real) -> None:  # type: ignore[no-untyped-def]
+    df, regions, _, names = real
+    median = pd.read_parquet(config.MEDIAN_FILE)
+    for code in ["KZ", *current_unit_codes(regions)]:
+        for lang in ("ru", "en"):
+            assert len(charts.wage_vs_subsistence_figure(df, code, names, lang).data) == 3
+            assert len(charts.ratio_figure(df, code, names, lang).data) >= 1
+            assert len(charts.real_wage_figure(df, code, names, lang).data) >= 1
+            figure = charts.median_by_activity_figure(median, code, 2025, lang)
+            if code != "KZ":  # the median table has no country-wide column
+                assert figure is not None and len(figure.data[0].y) >= 10

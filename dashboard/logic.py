@@ -23,7 +23,7 @@ class IndicatorInfo:
     """How an indicator behaves in the UI."""
 
     key: str
-    kind: str  # "level" (tenge amounts) or "index" (percent of a base period)
+    kind: str  # "level" (tenge), "index" (percent of a base period) or "ratio" (a multiple)
     higher_is_better: bool | None  # None: no value judgement (colour of change is neutral)
     unit_key: str  # i18n key of the unit label shown on chart axes
 
@@ -34,6 +34,7 @@ INDICATORS: tuple[IndicatorInfo, ...] = (
     IndicatorInfo("income_per_capita", "level", True, "unit_kzt_month"),
     IndicatorInfo("subsistence_minimum", "level", None, "unit_kzt_month"),
     IndicatorInfo("consumption_spending", "level", None, "unit_kzt_month"),
+    IndicatorInfo("wage_to_subsistence", "ratio", True, "unit_ratio"),  # derived in the pipeline
 )
 INDICATOR_BY_KEY = {info.key: info for info in INDICATORS}
 
@@ -166,7 +167,7 @@ def compute_kpi(
     value = float(series[period])
     previous = series.get(period - _STEP[period_type])
     if previous is None:
-        return Kpi(period=period, value=value, delta_unit="%" if kind == "level" else "pp")
+        return Kpi(period=period, value=value, delta_unit="pp" if kind == "index" else "%")
     if kind == "index":
         return Kpi(period, value, value - float(previous), "pp")
     return Kpi(period, value, (value / float(previous) - 1) * 100, "%")
@@ -196,7 +197,7 @@ def rank_regions(
     median_delta = None
     if previous_period in ranked_periods:
         median_delta = _change(float(latest.median()), float(previous.median()), kind)
-    median = Kpi(period, float(latest.median()), median_delta, "%" if kind == "level" else "pp")
+    median = Kpi(period, float(latest.median()), median_delta, "pp" if kind == "index" else "%")
     return Ranking(
         period=period,
         highest_code=high,
@@ -205,6 +206,37 @@ def rank_regions(
         lowest=compute_kpi(df, indicator, period_type, low, period=period),
         median=median,
     )
+
+
+@dataclass(frozen=True)
+class Rank:
+    """Position of a region among the 20 current units (1 = highest value)."""
+
+    position: int
+    total: int
+    period: pd.Timestamp
+
+
+def rank_of(
+    df: pd.DataFrame, indicator: str, period_type: str, region_code: str, units: list[str]
+) -> Rank | None:
+    """Rank of `region_code` at the latest period where enough units have a value."""
+    rows = df[
+        (df["indicator"] == indicator)
+        & (df["period_type"] == period_type)
+        & df["region_code"].isin(units)
+        & df["value"].notna()
+    ]
+    counts = rows.groupby("period")["region_code"].nunique()
+    complete = counts[counts >= MIN_UNITS_FOR_RANKING].index
+    if complete.empty:
+        return None
+    period = complete.max()
+    values = rows[rows["period"] == period].set_index("region_code")["value"]
+    if region_code not in values.index:
+        return None
+    position = int((values > values[region_code]).sum()) + 1
+    return Rank(position, len(values), period)
 
 
 def _change(value: float, previous: float, kind: str) -> float:

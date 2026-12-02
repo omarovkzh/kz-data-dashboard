@@ -10,6 +10,7 @@ from dashboard.logic import (
     compute_kpi,
     current_unit_codes,
     period_types_for,
+    rank_of,
     rank_regions,
     select,
     year_bounds,
@@ -194,3 +195,45 @@ def test_ranking_picks_highest_lowest_and_median_at_the_latest_complete_period()
 def test_ranking_is_none_when_too_few_regions_have_data() -> None:
     df = make_df([("income_per_capita", "year", "2025-01-01", "KZ-1", 1.0)])
     assert rank_regions(df, "income_per_capita", "year", UNITS) is None
+
+
+# --- ratio indicator and ranking -----------------------------------------------------------
+
+
+def test_ratio_values_are_formatted_as_multiples() -> None:
+    assert format_value(7.76, "ratio", "en") == "7.8 ×"
+    assert format_value(7.76, "ratio", "ru") == "7,8 ×"
+
+
+def test_ratio_change_is_relative_like_levels() -> None:
+    df = make_df(
+        [
+            ("wage_to_subsistence", "year", "2024-01-01", "KZ", 7.0),
+            ("wage_to_subsistence", "year", "2025-01-01", "KZ", 7.7),
+        ]
+    )
+    kpi = compute_kpi(df, "wage_to_subsistence", "year", "KZ")
+    assert kpi.delta == pytest.approx(10.0) and kpi.delta_unit == "%"
+    lonely = make_df([("wage_to_subsistence", "year", "2025-01-01", "KZ", 7.7)])
+    assert compute_kpi(lonely, "wage_to_subsistence", "year", "KZ").delta_unit == "%"
+
+
+def test_rank_counts_regions_with_a_higher_value() -> None:
+    rows = [("wage_nominal", "year", "2025-01-01", code, float(n)) for n, code in enumerate(UNITS)]
+    df = make_df(rows)
+    top = rank_of(df, "wage_nominal", "year", "KZ-20", UNITS)
+    bottom = rank_of(df, "wage_nominal", "year", "KZ-1", UNITS)
+    assert (top.position, top.total) == (1, 20)  # type: ignore[union-attr]
+    assert bottom.position == 20  # type: ignore[union-attr]
+
+
+def test_rank_is_none_for_the_country_and_for_too_little_data() -> None:
+    rows = [("wage_nominal", "year", "2025-01-01", code, 1.0) for code in [*UNITS, "KZ"]]
+    assert rank_of(make_df(rows), "wage_nominal", "year", "KZ", UNITS) is None
+    few = make_df([("wage_nominal", "year", "2025-01-01", "KZ-1", 1.0)])
+    assert rank_of(few, "wage_nominal", "year", "KZ-1", UNITS) is None
+
+
+def test_ties_share_a_rank() -> None:
+    rows = [("wage_nominal", "year", "2025-01-01", code, 5.0) for code in UNITS]
+    assert rank_of(make_df(rows), "wage_nominal", "year", "KZ-7", UNITS).position == 1  # type: ignore[union-attr]

@@ -24,6 +24,7 @@ VALUE_RANGES: dict[str, tuple[float, float]] = {
     "income_per_capita": (2_000, 1_000_000),
     "subsistence_minimum": (2_000, 200_000),
     "consumption_spending": (2_000, 1_000_000),
+    "wage_to_subsistence": (1, 30),
 }
 # Year-over-year ratios outside this band produce a warning.
 JUMP_BAND = (0.5, 2.0)

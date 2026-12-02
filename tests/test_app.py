@@ -61,3 +61,50 @@ def test_empty_region_selection_still_renders(app: AppTest) -> None:
     app.multiselect(key="regions_ru").set_value([]).run()
     assert not app.exception
     assert len(app.metric) == 4
+
+
+# --- region profile page -----------------------------------------------------------------
+
+
+def profile_script() -> None:
+    import streamlit as st
+
+    from dashboard.views import profile
+
+    st.session_state["lang"] = "ru"
+    profile.render()
+
+
+@pytest.fixture
+def profile_app() -> AppTest:
+    return AppTest.from_function(profile_script, default_timeout=60).run()
+
+
+def test_profile_page_shows_four_cards_for_the_default_region(profile_app: AppTest) -> None:
+    assert not profile_app.exception
+    assert profile_app.title[0].value == "Астана"
+    assert [m.label for m in profile_app.metric] == [
+        "Средняя зарплата",
+        "Индекс реальной зарплаты",
+        "Зарплата в прожиточных минимумах",
+        "Место по средней зарплате",
+    ]
+    assert profile_app.metric[3].value.endswith("из 20")
+    assert profile_app.metric[2].value.endswith("×")
+
+
+def test_profile_page_handles_every_region_including_the_country(profile_app: AppTest) -> None:
+    box = profile_app.selectbox(key="profile_region_ru")
+    for index in range(len(box.options)):
+        profile_app.selectbox(key="profile_region_ru").select_index(index).run()
+        assert not profile_app.exception, index
+    profile_app.selectbox(key="profile_region_ru").select_index(0).run()  # the country
+    assert profile_app.title[0].value == "Республика Казахстан"
+    assert profile_app.metric[3].value == "—"  # a country has no rank
+
+
+def test_overview_offers_the_derived_ratio_indicator(app: AppTest) -> None:
+    box = app.selectbox(key="indicator_ru")
+    box.select_index(len(box.options) - 1).run()
+    assert not app.exception
+    assert app.metric[0].value.endswith("×")

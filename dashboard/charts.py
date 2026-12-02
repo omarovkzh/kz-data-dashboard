@@ -12,7 +12,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from dashboard.formatting import format_period, format_value
-from dashboard.i18n import translate
+from dashboard.i18n import activity_label, translate
 from dashboard.logic import (
     COUNTRY,
     INDICATOR_BY_KEY,
@@ -44,6 +44,159 @@ def _base_layout(fig: go.Figure, lang: str, title: str, height: int) -> None:
         separators=_separators(lang),
         hoverlabel={"namelength": -1},
     )
+
+
+def _add_boundary_lines(fig: go.Figure, first_year: int, last_year: int) -> None:
+    """Dotted vertical lines at the years new regions appear (inside the shown range)."""
+    for year in BOUNDARY_CHANGE_YEARS:
+        if first_year < year <= last_year:  # a line at the first year of data adds nothing
+            fig.add_vline(
+                x=pd.Timestamp(year, 1, 1).timestamp() * 1000,
+                line={"width": 1, "dash": "dot", "color": NATIONAL_COLOR},
+                annotation_text=str(year),
+                annotation_position="top left",
+                annotation_font={"size": 11, "color": NATIONAL_COLOR},
+            )
+
+
+def _yearly(df: pd.DataFrame, indicator: str, region_code: str) -> pd.DataFrame:
+    """Yearly rows of one indicator and region, oldest first (missing values kept)."""
+    rows = df[
+        (df["indicator"] == indicator)
+        & (df["period_type"] == "year")
+        & (df["region_code"] == region_code)
+    ]
+    return rows.sort_values("period")
+
+
+def _line(
+    rows: pd.DataFrame, name: str, kind: str, lang: str, color: str, *, dash: str = "solid"
+) -> go.Scatter:
+    """A yearly line; gaps stay gaps and the hover text is formatted like the KPI cards."""
+    hover = [
+        f"<b>{name}</b><br>{format_period(p, 'year', lang)}: {format_value(v, kind, lang)}"
+        for p, v in zip(rows["period"], rows["value"], strict=True)
+    ]
+    return go.Scatter(
+        x=rows["period"],
+        y=rows["value"],
+        name=name,
+        mode="lines+markers",
+        connectgaps=False,
+        line={"width": 3 if dash == "dash" else 2.5, "dash": dash, "color": color},
+        marker={"size": 5},
+        text=hover,
+        hovertemplate="%{text}<extra></extra>",
+    )
+
+
+def _line_layout(fig: go.Figure, lang: str, title: str, unit: str, height: int = 400) -> None:
+    _base_layout(fig, lang, title, height)
+    fig.update_yaxes(title_text=unit, gridcolor=GRID_COLOR, zeroline=False)
+    fig.update_xaxes(gridcolor=GRID_COLOR)
+    fig.update_layout(legend={"orientation": "h", "yanchor": "top", "y": -0.18, "x": 0})
+
+
+def wage_vs_subsistence_figure(
+    df: pd.DataFrame, region_code: str, names: dict[str, str], lang: str
+) -> go.Figure:
+    """Average wage, per capita income and the subsistence minimum of one region, by year."""
+    del names  # series are labelled by indicator, not by region (the page title names the region)
+    fig = go.Figure()
+    series = (
+        ("wage_nominal", "series_wage", PALETTE[0]),
+        ("income_per_capita", "series_income", PALETTE[2]),
+        ("subsistence_minimum", "series_subsistence", PALETTE[1]),
+    )
+    years = []
+    for indicator, label_key, color in series:
+        rows = _yearly(df, indicator, region_code)
+        years.extend(rows.loc[rows["value"].notna(), "period"].dt.year)
+        fig.add_trace(_line(rows, translate(label_key, lang), "level", lang, color))
+    if years:
+        _add_boundary_lines(fig, min(years), max(years))
+    _line_layout(
+        fig, lang, translate("chart_wage_vs_sub_title", lang), translate("unit_kzt_month", lang)
+    )
+    return fig
+
+
+def ratio_figure(df: pd.DataFrame, region_code: str, names: dict[str, str], lang: str) -> go.Figure:
+    """Wage in subsistence minimums: the region against the country."""
+    fig = go.Figure()
+    if region_code != COUNTRY:
+        rows = _yearly(df, "wage_to_subsistence", region_code)
+        fig.add_trace(_line(rows, names[region_code], "ratio", lang, PALETTE[0]))
+    national = _yearly(df, "wage_to_subsistence", COUNTRY)
+    fig.add_trace(_line(national, names[COUNTRY], "ratio", lang, NATIONAL_COLOR, dash="dash"))
+    _line_layout(fig, lang, translate("chart_ratio_title", lang), translate("unit_ratio", lang))
+    return fig
+
+
+def real_wage_figure(
+    df: pd.DataFrame, region_code: str, names: dict[str, str], lang: str
+) -> go.Figure:
+    """Real wage index by year: bars from the 100 line (growth up, decline down) vs the country."""
+    rows = _yearly(df, "real_wage_index_yoy", region_code)
+    rows = rows[rows["value"].notna()]
+    growth = rows["value"] >= 100
+    fig = go.Figure(
+        go.Bar(
+            x=rows["period"],
+            y=rows["value"] - 100,
+            base=100,  # a bar spans from 100 to the index value
+            marker={"color": [PALETTE[0] if g else PALETTE[1] for g in growth]},
+            text=[format_value(v, "index", lang) for v in rows["value"]],
+            textposition="none",  # the text is only for the hover label, not printed on the bars
+            hovertemplate=f"<b>{names[region_code]}</b><br>%{{text}}<extra></extra>",
+            name=names[region_code],
+            showlegend=False,
+        )
+    )
+    if region_code != COUNTRY:
+        national = _yearly(df, "real_wage_index_yoy", COUNTRY)
+        fig.add_trace(_line(national, names[COUNTRY], "index", lang, NATIONAL_COLOR, dash="dash"))
+    fig.add_hline(y=100, line={"width": 1, "color": NATIONAL_COLOR})
+    _line_layout(fig, lang, translate("chart_real_title", lang), translate("unit_pct", lang))
+    return fig
+
+
+def median_by_activity_figure(
+    median: pd.DataFrame, region_code: str, year: int, lang: str
+) -> go.Figure | None:
+    """Median wage by economic activity for one region and year (None if nothing to show)."""
+    rows = median[
+        (median["region_code"] == region_code) & (median["period"].dt.year == year)
+    ].dropna(subset=["value"])
+    total = rows[rows["category"] == "Total"]
+    activities = rows[rows["category"] != "Total"].sort_values("value")
+    if activities.empty:
+        return None
+    labels = [activity_label(name, lang) for name in activities["category"]]
+    fig = go.Figure(
+        go.Bar(
+            x=activities["value"],
+            y=labels,
+            orientation="h",
+            marker={"color": SELECTED_BAR_COLOR},
+            text=[format_value(v, "level", lang) for v in activities["value"]],
+            textposition="outside",
+            cliponaxis=False,
+            hovertemplate="<b>%{y}</b><br>%{text}<extra></extra>",
+        )
+    )
+    title = translate("chart_median_title", lang, year=year)
+    if not total.empty:
+        subtitle = translate(
+            "chart_median_total",
+            lang,
+            value=format_value(float(total["value"].iloc[0]), "level", lang),
+        )
+        title = f"{title}<br><sup>{subtitle}</sup>"
+    _base_layout(fig, lang, title, 140 + 30 * len(activities))
+    fig.update_xaxes(gridcolor=GRID_COLOR, range=[0, activities["value"].max() * 1.25])
+    fig.update_yaxes(automargin=True)
+    return fig
 
 
 def time_series_figure(
@@ -83,16 +236,7 @@ def time_series_figure(
     if info.kind == "index":
         fig.add_hline(y=100, line={"width": 1, "color": GRID_COLOR})
     if filters.period_type in ("year", "quarter"):
-        start, end = filters.year_range
-        for year in BOUNDARY_CHANGE_YEARS:
-            if start < year <= end:  # a line at the first year of data adds nothing
-                fig.add_vline(
-                    x=pd.Timestamp(year, 1, 1).timestamp() * 1000,
-                    line={"width": 1, "dash": "dot", "color": NATIONAL_COLOR},
-                    annotation_text=str(year),
-                    annotation_position="top left",
-                    annotation_font={"size": 11, "color": NATIONAL_COLOR},
-                )
+        _add_boundary_lines(fig, *filters.year_range)
 
     title = translate("chart_trend_title", lang, indicator=translate(f"ind_{info.key}", lang))
     _base_layout(fig, lang, title, 480)

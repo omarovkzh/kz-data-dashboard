@@ -56,6 +56,36 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "chart_map_credit": "Границы: © участники OpenStreetMap, ODbL 1.0.",
         "table_expander": "Таблица данных",
+        "ind_wage_to_subsistence": "Зарплата в прожиточных минимумах (расчёт)",
+        "unit_ratio": "× прожиточного минимума",
+        "nav_profile": "Профиль региона",
+        "profile_region": "Регион",
+        "profile_median_year": "Год (медианная зарплата)",
+        "kpi_wage": "Средняя зарплата",
+        "kpi_real_wage": "Индекс реальной зарплаты",
+        "kpi_ratio": "Зарплата в прожиточных минимумах",
+        "kpi_rank": "Место по средней зарплате",
+        "kpi_rank_value": "{position} из {total}",
+        "series_wage": "Средняя зарплата",
+        "series_income": "Доходы на душу населения",
+        "series_subsistence": "Прожиточный минимум",
+        "chart_wage_vs_sub_title": "Зарплата, доходы и прожиточный минимум",
+        "chart_ratio_title": "Зарплата в прожиточных минимумах",
+        "chart_real_title": "Реальная зарплата: к предыдущему году, %",
+        "real_growth": "Рост",
+        "real_fall": "Снижение",
+        "chart_median_title": "Медианная зарплата по видам деятельности, {year}",
+        "chart_median_total": "Всего по региону: {value}",
+        "profile_ratio_note": (
+            "Расчёт панели: средняя зарплата одного работника / прожиточный минимум на одного "
+            "человека. Для семьи с иждивенцами покрытие ниже. Это не официальный показатель."
+        ),
+        "profile_median_note": (
+            "Без учёта малых предприятий. «Промышленность» включает четыре строки под ней. "
+            "Пропуски: данных нет или они скрыты."
+        ),
+        "no_median_data": "Нет данных о медианной зарплате для выбранного региона и года.",
+        "no_profile_data": "Нет данных по этому региону.",
     },
     "en": {
         "app_title": "Wages by Region of Kazakhstan",
@@ -105,8 +135,80 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "chart_map_credit": "Boundaries: © OpenStreetMap contributors, ODbL 1.0.",
         "table_expander": "Data table",
+        "ind_wage_to_subsistence": "Wage in subsistence minimums (derived)",
+        "unit_ratio": "x subsistence minimum",
+        "nav_profile": "Region profile",
+        "profile_region": "Region",
+        "profile_median_year": "Year (median wage)",
+        "kpi_wage": "Average wage",
+        "kpi_real_wage": "Real wage index",
+        "kpi_ratio": "Wage in subsistence minimums",
+        "kpi_rank": "Rank by average wage",
+        "kpi_rank_value": "{position} of {total}",
+        "series_wage": "Average wage",
+        "series_income": "Per capita income",
+        "series_subsistence": "Subsistence minimum",
+        "chart_wage_vs_sub_title": "Wage, income and subsistence minimum",
+        "chart_ratio_title": "Wage in subsistence minimums",
+        "chart_real_title": "Real wage: vs previous year, %",
+        "real_growth": "Growth",
+        "real_fall": "Decline",
+        "chart_median_title": "Median wage by economic activity, {year}",
+        "chart_median_total": "Region total: {value}",
+        "profile_ratio_note": (
+            "Dashboard calculation: average wage of one employee / subsistence minimum of one "
+            "person. A family with dependents is covered less. Not an official statistic."
+        ),
+        "profile_median_note": (
+            "Excludes small enterprises. 'Industry' includes the four rows below it. "
+            "Gaps: no data, or the value is withheld."
+        ),
+        "no_median_data": "No median wage data for the selected region and year.",
+        "no_profile_data": "No data for this region.",
     },
 }
+
+
+# English source names of the economic activities (rows of the median wage table) -> Russian.
+ACTIVITIES_RU: dict[str, str] = {
+    "Total": "Всего",
+    "Agriculture, forestry and fisheries": "Сельское, лесное и рыбное хозяйство",
+    "Industry": "Промышленность",
+    "Mining and quarrying": "Горнодобывающая промышленность и разработка карьеров",
+    "Manufacturing industry": "Обрабатывающая промышленность",
+    "Electricity, gas, steam, hot water and air conditioning supply": (
+        "Электроснабжение, подача газа, пара и воздушное кондиционирование"
+    ),
+    "Water supply; sanitation; waste collection, treatment and disposal, pollution elimination "
+    "activities": "Водоснабжение; сбор, обработка и удаление отходов, ликвидация загрязнений",
+    "Construction": "Строительство",
+    "Wholesale and retail trade; repair of cars and motorcycles": (
+        "Оптовая и розничная торговля; ремонт автомобилей и мотоциклов"
+    ),
+    "Transport and storage": "Транспорт и складирование",
+    "Provision of accommodation and meals": "Предоставление услуг по проживанию и питанию",
+    "Information and communication": "Информация и связь",
+    "Financial and insurance activities": "Финансовая и страховая деятельность",
+    "Real estate operations": "Операции с недвижимым имуществом",
+    "Professional, scientific and technical activities": (
+        "Профессиональная, научная и техническая деятельность"
+    ),
+    "Administrative and support activities": (
+        "Деятельность в области административного и вспомогательного обслуживания"
+    ),
+    "Public administration and defense; compulsory social security": (
+        "Государственное управление и оборона; обязательное социальное обеспечение"
+    ),
+    "Education": "Образование",
+    "Health and social services": "Здравоохранение и социальные услуги",
+    "Arts, entertainment and recreation": "Искусство, развлечения и отдых",
+    "Provision of other types of services": "Предоставление прочих видов услуг",
+}
+
+
+def activity_label(name: str, lang: str = DEFAULT_LANG) -> str:
+    """Display name of an economic activity; English is the source language."""
+    return ACTIVITIES_RU[name] if lang == "ru" else name
 
 
 def translate(key: str, lang: str = DEFAULT_LANG, **values: object) -> str:

@@ -23,6 +23,8 @@ def format_value(value: float | None, kind: str, lang: str) -> str:
         return "—"
     if kind == "index":
         return f"{format_number(value, lang, 1)} %"
+    if kind == "ratio":
+        return f"{format_number(value, lang, 1)} ×"
     return f"{format_number(value, lang)} ₸"
 
 
