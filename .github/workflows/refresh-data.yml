@@ -1,0 +1,62 @@
+name: Refresh data
+
+# Weekly check of stat.gov.kz. If a source file changed, the processed data is rebuilt,
+# validated, tested and proposed as a pull request (never pushed straight to main).
+#
+# One-time repository setting required: Settings > Actions > General > Workflow permissions >
+# "Allow GitHub Actions to create and approve pull requests".
+
+on:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays 05:17 UTC (off the hour: busy times delay scheduled runs)
+  workflow_dispatch: # manual run from the Actions tab
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+      - name: Download source files
+        run: python -m pipeline.fetch
+      - name: Check whether any source file changed
+        id: check
+        run: python -m pipeline.refresh --summary-file "$RUNNER_TEMP/pr_body.md"
+      - name: Rebuild and validate processed data
+        if: steps.check.outputs.changed == 'true'
+        run: python -m pipeline.build
+      - name: Lint and test against the new data
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          ruff check .
+          pytest
+      - name: Open a pull request
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="data-refresh-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add data/processed
+          git commit -m "data: refresh processed data from stat.gov.kz"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Data refresh $(date -u +%F)" \
+            --body-file "$RUNNER_TEMP/pr_body.md"

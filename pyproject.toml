@@ -19,10 +19,11 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",
+    "pyyaml>=6.0",  # tests check the GitHub Actions workflows
 ]
 
-[tool.setuptools]
-packages = ["pipeline", "dashboard"]
+[tool.setuptools.packages.find]
+include = ["pipeline*", "dashboard*"]  # also picks up subpackages (parsers, components, views)
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
