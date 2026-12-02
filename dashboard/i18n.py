@@ -86,6 +86,34 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "no_median_data": "Нет данных о медианной зарплате для выбранного региона и года.",
         "no_profile_data": "Нет данных по этому региону.",
+        "ind_wage_median": "Медианная зарплата по видам деятельности",
+        "source_derived": "Расчёт панели",
+        "meth_updated": "Данные собраны: {date}",
+        "meth_files_header": "Загруженные файлы",
+        "meth_indicators_header": "Показатели",
+        "meth_warnings_header": "Предупреждения проверки данных",
+        "meth_warnings_intro": (
+            "Эти значения выглядят необычно, но опубликованы источником и сохранены как есть."
+        ),
+        "meth_no_warnings": "Предупреждений нет.",
+        "meth_show_warnings": "Показать ({n})",
+        "meth_download_header": "Скачать данные",
+        "download_filtered": "Скачать выбранные данные (CSV)",
+        "download_all": "Скачать все данные (CSV)",
+        "download_help": "UTF-8, значения без данных пусты; в каждой строке указан источник.",
+        "meth_code": "Исходный код проекта",
+        "col_table": "Таблица",
+        "col_retrieved": "Загружено",
+        "col_sha": "SHA-256 (начало)",
+        "col_link": "Ссылка",
+        "col_indicator": "Показатель",
+        "col_unit": "Единица",
+        "col_source": "Источник",
+        "col_coverage": "Годы",
+        "col_frequency": "Периодичность",
+        "col_values": "Значений",
+        "col_missing": "Пропусков",
+        "col_estimates": "Оценок",
     },
     "en": {
         "app_title": "Wages by Region of Kazakhstan",
@@ -165,6 +193,34 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "no_median_data": "No median wage data for the selected region and year.",
         "no_profile_data": "No data for this region.",
+        "ind_wage_median": "Median wage by economic activity",
+        "source_derived": "Dashboard calculation",
+        "meth_updated": "Data built: {date}",
+        "meth_files_header": "Downloaded files",
+        "meth_indicators_header": "Indicators",
+        "meth_warnings_header": "Data validation warnings",
+        "meth_warnings_intro": (
+            "These values look unusual but were published by the source and are kept as is."
+        ),
+        "meth_no_warnings": "No warnings.",
+        "meth_show_warnings": "Show ({n})",
+        "meth_download_header": "Download data",
+        "download_filtered": "Download selected data (CSV)",
+        "download_all": "Download all data (CSV)",
+        "download_help": "UTF-8; cells without data are empty; every row names its source.",
+        "meth_code": "Project source code",
+        "col_table": "Table",
+        "col_retrieved": "Downloaded",
+        "col_sha": "SHA-256 (start)",
+        "col_link": "Link",
+        "col_indicator": "Indicator",
+        "col_unit": "Unit",
+        "col_source": "Source",
+        "col_coverage": "Years",
+        "col_frequency": "Frequency",
+        "col_values": "Values",
+        "col_missing": "Missing",
+        "col_estimates": "Estimates",
     },
 }
 
@@ -209,6 +265,21 @@ ACTIVITIES_RU: dict[str, str] = {
 def activity_label(name: str, lang: str = DEFAULT_LANG) -> str:
     """Display name of an economic activity; English is the source language."""
     return ACTIVITIES_RU[name] if lang == "ru" else name
+
+
+# Units as stored in the processed data (English) -> Russian display labels.
+UNITS_RU: dict[str, str] = {
+    "KZT per month": "₸ в месяц",
+    "KZT per month (annual average)": "₸ в месяц (среднее за год)",
+    "KZT per capita per month": "₸ на душу в месяц",
+    "% of same period of previous year": "% к тому же периоду прошлого года",
+    "x subsistence minimum": "× прожиточного минимума",
+}
+
+
+def unit_label(unit: str, lang: str = DEFAULT_LANG) -> str:
+    """Display name of a unit stored in the data; English is the stored language."""
+    return UNITS_RU[unit] if lang == "ru" else unit
 
 
 def translate(key: str, lang: str = DEFAULT_LANG, **values: object) -> str:

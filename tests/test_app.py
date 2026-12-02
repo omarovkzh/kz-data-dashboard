@@ -108,3 +108,39 @@ def test_overview_offers_the_derived_ratio_indicator(app: AppTest) -> None:
     box.select_index(len(box.options) - 1).run()
     assert not app.exception
     assert app.metric[0].value.endswith("×")
+
+
+# --- methodology page and downloads --------------------------------------------------------
+
+
+def methodology_script(lang: str) -> None:
+    import streamlit as st
+
+    from dashboard.views import methodology
+
+    st.session_state["lang"] = lang
+    methodology.render()
+
+
+def run_methodology(lang: str) -> AppTest:
+    script = AppTest.from_function(methodology_script, args=(lang,), default_timeout=60)
+    return script.run()
+
+
+@pytest.mark.parametrize(
+    ("lang", "title"), [("ru", "Данные и методология"), ("en", "Data & Methodology")]
+)
+def test_methodology_page_renders_in_both_languages(lang: str, title: str) -> None:
+    page = run_methodology(lang)
+    assert not page.exception
+    assert page.title[0].value == title
+    assert any("stat.gov.kz" in md.value for md in page.markdown)  # the sources table
+    assert len(page.dataframe) == 2  # downloaded files + indicators
+    assert page.caption[0].value.startswith(("Данные собраны", "Data built"))
+
+
+def test_overview_offers_a_csv_download_of_the_filtered_data(app: AppTest) -> None:
+    assert len(app.get("download_button")) == 1
+    app.multiselect(key="regions_ru").set_value([]).run()
+    assert not app.exception
+    assert len(app.get("download_button")) == 1

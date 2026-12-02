@@ -5,6 +5,7 @@ import streamlit as st
 from dashboard import data
 from dashboard.charts import regional_bar_figure, regional_map_figure, time_series_figure
 from dashboard.components.kpi import render_kpis
+from dashboard.export import build_csv, csv_filename
 from dashboard.formatting import format_period
 from dashboard.i18n import t
 from dashboard.logic import (
@@ -16,6 +17,7 @@ from dashboard.logic import (
     snapshot,
 )
 from dashboard.state import get_filters
+from dashboard.tables import source_titles
 
 
 def render() -> None:
@@ -51,6 +53,15 @@ def render() -> None:
                 regional_bar_figure(snap, national.value, filters, names, lang), width="stretch"
             )
 
+    selection = select(df, filters)
+    st.download_button(
+        t("download_filtered"),
+        data=build_csv(selection, data.load_regions(), source_titles(data.load_metadata())),
+        file_name=csv_filename(filters),
+        mime="text/csv",
+        help=t("download_help"),
+        disabled=selection["value"].notna().sum() == 0,
+    )
     with st.expander(t("table_expander")):
         _data_table(df, filters, names, lang)
     st.caption(t("source_caption"))

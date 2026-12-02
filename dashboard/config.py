@@ -13,3 +13,6 @@ MEDIAN_FILE = PROCESSED_DIR / "median_wage_by_activity.parquet"
 METADATA_FILE = PROCESSED_DIR / "metadata.json"
 GEOJSON_FILE = PROCESSED_DIR / "regions.geojson"
 REGIONS_FILE = REFERENCE_DIR / "regions.csv"
+
+CONTENT_DIR = Path(__file__).resolve().parent / "content"  # methodology texts (RU/EN markdown)
+REPO_URL = "https://github.com/omarovkzh/kz-data-dashboard"
