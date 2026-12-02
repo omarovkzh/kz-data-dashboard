@@ -10,7 +10,7 @@ import pandas as pd
 import streamlit as st
 
 from dashboard import data
-from dashboard.i18n import DEFAULT_LANG, LANGUAGES, t
+from dashboard.i18n import DEFAULT_LANG, LANGUAGES, t, translate
 from dashboard.logic import (
     DEFAULT_REGIONS,
     INDICATORS,
@@ -44,7 +44,9 @@ def filter_sidebar(df: pd.DataFrame, lang: str) -> Filters:
         t("filter_indicator"),
         indicator_keys,
         index=indicator_keys.index(saved),
-        format_func=lambda key: t(f"ind_{key}"),
+        # `lang` is bound here instead of read from session state inside the callback, so the
+        # function gives the same answer wherever Streamlit (or a test) calls it.
+        format_func=lambda key: translate(f"ind_{key}", lang),
         key=f"indicator_{lang}",
     )
     memory["sel_indicator"] = indicator
@@ -55,7 +57,7 @@ def filter_sidebar(df: pd.DataFrame, lang: str) -> Filters:
         t("filter_period_type"),
         period_types,
         index=period_types.index(saved_type) if saved_type in period_types else 0,
-        format_func=lambda pt: t(f"period_{pt}"),
+        format_func=lambda pt: translate(f"period_{pt}", lang),
         disabled=len(period_types) == 1,
         key=f"period_type_{lang}_{indicator}",
     )

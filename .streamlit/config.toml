@@ -1,0 +1,14 @@
+# Streamlit settings for the public app (also used by `make run`).
+
+[browser]
+gatherUsageStats = false
+
+[client]
+# Hide developer-only menu items from visitors (the "Deploy" button, etc.).
+toolbarMode = "viewer"
+# On the public site show the exception type only, not stack traces or file paths.
+showErrorDetails = "type"
+
+[theme]
+# Same blue as the first chart colour; light/dark mode still follows the visitor's system.
+primaryColor = "#0072B2"

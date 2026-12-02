@@ -144,3 +144,15 @@ def test_overview_offers_a_csv_download_of_the_filtered_data(app: AppTest) -> No
     app.multiselect(key="regions_ru").set_value([]).run()
     assert not app.exception
     assert len(app.get("download_button")) == 1
+
+
+def test_changing_filters_after_a_language_switch_still_works(app: AppTest) -> None:
+    """Regression: format functions must not depend on session state when tests call them."""
+    app.radio(key="lang").set_value("en").run()
+    for index in range(len(app.selectbox(key="indicator_en").options)):
+        app.selectbox(key="indicator_en").select_index(index).run()
+        assert not app.exception, index
+    assert app.title[0].value == "Wages by Region of Kazakhstan"
+    app.radio(key="lang").set_value("ru").run()  # and back again
+    assert not app.exception
+    assert app.title[0].value == "Зарплаты по регионам Казахстана"
