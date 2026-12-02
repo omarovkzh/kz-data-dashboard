@@ -25,14 +25,15 @@ class IndicatorInfo:
     key: str
     kind: str  # "level" (tenge amounts) or "index" (percent of a base period)
     higher_is_better: bool | None  # None: no value judgement (colour of change is neutral)
+    unit_key: str  # i18n key of the unit label shown on chart axes
 
 
 INDICATORS: tuple[IndicatorInfo, ...] = (
-    IndicatorInfo("wage_nominal", "level", True),
-    IndicatorInfo("real_wage_index_yoy", "index", True),
-    IndicatorInfo("income_per_capita", "level", True),
-    IndicatorInfo("subsistence_minimum", "level", None),
-    IndicatorInfo("consumption_spending", "level", None),
+    IndicatorInfo("wage_nominal", "level", True, "unit_kzt_month"),
+    IndicatorInfo("real_wage_index_yoy", "index", True, "unit_pct"),
+    IndicatorInfo("income_per_capita", "level", True, "unit_kzt_month"),
+    IndicatorInfo("subsistence_minimum", "level", None, "unit_kzt_month"),
+    IndicatorInfo("consumption_spending", "level", None, "unit_kzt_month"),
 )
 INDICATOR_BY_KEY = {info.key: info for info in INDICATORS}
 
@@ -107,6 +108,33 @@ def select(df: pd.DataFrame, filters: Filters, *, include_country: bool = True) 
         & years.between(start, end)
     )
     return df[mask].sort_values(["region_code", "period"], ignore_index=True)
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    """All regions and cities at one period, used by the bar chart and the map."""
+
+    period: pd.Timestamp
+    values: pd.DataFrame  # columns: region_code, value, status (one row per unit with a value)
+
+
+def snapshot(df: pd.DataFrame, filters: Filters, units: list[str]) -> Snapshot | None:
+    """Latest period inside the selected years where enough regions have a value."""
+    start, end = filters.year_range
+    rows = df[
+        (df["indicator"] == filters.indicator)
+        & (df["period_type"] == filters.period_type)
+        & df["region_code"].isin(units)
+        & df["value"].notna()
+        & df["period"].dt.year.between(start, end)
+    ]
+    counts = rows.groupby("period")["region_code"].nunique()
+    complete = counts[counts >= MIN_UNITS_FOR_RANKING].index
+    if complete.empty:
+        return None
+    period = complete.max()
+    values = rows.loc[rows["period"] == period, ["region_code", "value", "status"]]
+    return Snapshot(period, values.reset_index(drop=True))
 
 
 def compute_kpi(

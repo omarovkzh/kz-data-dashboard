@@ -46,6 +46,16 @@ STRINGS: dict[str, dict[str, str]] = {
         "missing_data_error": "Данные не найдены. Выполните `make fetch` и `make process`.",
         "source_caption": "Источник: Бюро национальной статистики РК (stat.gov.kz).",
         "quarter_label": "{q} кв. {year}",
+        "chart_trend_title": "Динамика: {indicator}",
+        "chart_bar_title": "Сравнение регионов, {period}",
+        "chart_map_title": "Карта регионов, {period}",
+        "chart_bar_national": "Пунктир: {region}, {value}",
+        "chart_boundary_caption": (
+            "Пунктир: годы создания новых регионов (2018, 2022). Ряды регионов до и после "
+            "этих лет несопоставимы; пропуски не соединяются линией."
+        ),
+        "chart_map_credit": "Границы: © участники OpenStreetMap, ODbL 1.0.",
+        "table_expander": "Таблица данных",
     },
     "en": {
         "app_title": "Wages by Region of Kazakhstan",
@@ -85,6 +95,16 @@ STRINGS: dict[str, dict[str, str]] = {
         "missing_data_error": "Processed data not found. Run `make fetch` and `make process`.",
         "source_caption": "Source: Bureau of National Statistics of Kazakhstan (stat.gov.kz).",
         "quarter_label": "Q{q} {year}",
+        "chart_trend_title": "Trend: {indicator}",
+        "chart_bar_title": "Regional comparison, {period}",
+        "chart_map_title": "Map of regions, {period}",
+        "chart_bar_national": "Dashed line: {region}, {value}",
+        "chart_boundary_caption": (
+            "Dotted lines: years when new regions were created (2018, 2022). Regional series "
+            "before and after these years are not comparable; gaps are not joined by a line."
+        ),
+        "chart_map_credit": "Boundaries: © OpenStreetMap contributors, ODbL 1.0.",
+        "table_expander": "Data table",
     },
 }
 

@@ -28,6 +28,11 @@ def load_regions() -> pd.DataFrame:
 
 
 @st.cache_data
+def load_geojson() -> dict[str, Any]:
+    return json.loads(config.GEOJSON_FILE.read_text(encoding="utf-8"))
+
+
+@st.cache_data
 def load_metadata() -> dict[str, Any]:
     return json.loads(config.METADATA_FILE.read_text(encoding="utf-8"))
 
