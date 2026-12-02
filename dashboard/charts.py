@@ -6,6 +6,7 @@ Layout colours are left to Streamlit's theme (`theme="streamlit"` in st.plotly_c
 """
 
 import copy
+import textwrap
 from typing import Any
 
 import pandas as pd
@@ -29,6 +30,7 @@ NO_DATA_FILL = "rgba(138, 143, 152, 0.25)"
 GRID_COLOR = "rgba(138, 143, 152, 0.25)"
 # Years in which regions were created, so their series start (see the methodology page).
 BOUNDARY_CHANGE_YEARS = (2018, 2022)
+LABEL_WRAP_WIDTH = 38  # characters per line in long axis labels
 
 
 def _separators(lang: str) -> str:
@@ -172,7 +174,12 @@ def median_by_activity_figure(
     activities = rows[rows["category"] != "Total"].sort_values("value")
     if activities.empty:
         return None
-    labels = [activity_label(name, lang) for name in activities["category"]]
+    # Long activity names are wrapped onto two lines (Plotly shows <br> in axis labels),
+    # otherwise they are cut off at the left edge of the figure.
+    labels = [
+        "<br>".join(textwrap.wrap(activity_label(name, lang), LABEL_WRAP_WIDTH))
+        for name in activities["category"]
+    ]
     fig = go.Figure(
         go.Bar(
             x=activities["value"],
@@ -193,8 +200,9 @@ def median_by_activity_figure(
             value=format_value(float(total["value"].iloc[0]), "level", lang),
         )
         title = f"{title}<br><sup>{subtitle}</sup>"
-    _base_layout(fig, lang, title, 140 + 30 * len(activities))
-    fig.update_xaxes(gridcolor=GRID_COLOR, range=[0, activities["value"].max() * 1.25])
+    _base_layout(fig, lang, title, 140 + 38 * len(activities))  # room for two-line labels
+    fig.update_layout(margin={"l": 10, "r": 85, "t": 50, "b": 10})  # room for the bar labels
+    fig.update_xaxes(gridcolor=GRID_COLOR, range=[0, activities["value"].max() * 1.1])
     fig.update_yaxes(automargin=True)
     return fig
 
@@ -298,9 +306,12 @@ def regional_bar_figure(
         padding = (high - low) * 0.3  # room for the value labels outside the bars
         axis_range = [low - padding, high + padding]
     else:
-        axis_range = [0, values["value"].max() * 1.25]
+        axis_range = [0, values["value"].max() * 1.1]
     _base_layout(fig, lang, title, 620)
-    fig.update_xaxes(gridcolor=GRID_COLOR, range=axis_range)
+    # A fixed right margin holds the labels printed after the bars; axis headroom alone
+    # clipped them in narrow columns. Few, horizontal ticks keep the narrow axis readable.
+    fig.update_layout(margin={"l": 10, "r": 85, "t": 50, "b": 10})
+    fig.update_xaxes(gridcolor=GRID_COLOR, range=axis_range, nticks=4, tickangle=0)
     fig.update_yaxes(automargin=True)
     return fig
 
@@ -420,4 +431,5 @@ def regional_map_figure(
         },
     )
     fig.update_geos(fitbounds="locations", visible=False, bgcolor="rgba(0,0,0,0)")
+    fig.update_layout(dragmode=False)  # a fixed map: no accidental panning or zooming
     return fig

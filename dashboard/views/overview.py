@@ -40,18 +40,18 @@ def render() -> None:
         national = compute_kpi(
             df, filters.indicator, filters.period_type, COUNTRY, period=snap.period
         )
-        # The country is about twice as wide as tall, so the map gets the wider column.
-        map_column, bars = st.columns([3, 2])
-        with map_column:
-            st.plotly_chart(
-                regional_map_figure(snap, filters, names, lang, data.load_geojson()),
-                width="stretch",
-            )
-            st.caption(t("chart_map_credit"))
-        with bars:
-            st.plotly_chart(
-                regional_bar_figure(snap, national.value, filters, names, lang), width="stretch"
-            )
+        # Stacked, not side by side: 20 long region names plus value labels need the full width
+        # (in half-width columns the bars shrank to slivers and the labels were clipped).
+        st.plotly_chart(
+            regional_map_figure(snap, filters, names, lang, data.load_geojson()),
+            width="stretch",
+            # Without this the mouse wheel zooms the map while the visitor scrolls the page.
+            config={"scrollZoom": False},
+        )
+        st.caption(t("chart_map_credit"))
+        st.plotly_chart(
+            regional_bar_figure(snap, national.value, filters, names, lang), width="stretch"
+        )
 
     selection = select(df, filters)
     st.download_button(

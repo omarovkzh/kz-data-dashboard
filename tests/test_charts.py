@@ -211,6 +211,11 @@ def test_map_colour_scale_is_diverging_for_indices_and_sequential_for_levels() -
     assert level.layout.coloraxis.cmid is None
 
 
+def test_the_map_is_fixed_so_page_scrolling_cannot_pan_or_zoom_it() -> None:
+    fig = charts.regional_map_figure(map_snapshot(), filters(), NAMES, "en", make_geojson())
+    assert fig.layout.dragmode is False
+
+
 def test_centroid_lies_inside_the_polygon_bounds() -> None:
     geometry = {"type": "Polygon", "coordinates": SQUARE}
     lon, lat = charts._centroid(geometry)
@@ -343,6 +348,34 @@ def test_median_by_activity_sorts_translates_and_reports_the_total() -> None:
     assert list(bar.y) == ["Образование", "Строительство"]  # ascending; Total and gaps excluded
     assert list(bar.x) == [200.0, 500.0]
     assert "300" in fig.layout.title.text and "2025" in fig.layout.title.text
+
+
+def test_long_activity_names_are_wrapped_onto_two_lines() -> None:
+    median = pd.DataFrame(
+        {
+            "region_code": "KZ-1",
+            "category": [
+                "Public administration and defense; compulsory social security",
+                "Education",
+            ],
+            "value": [300.0, 200.0],
+            "period": pd.Timestamp("2025-01-01"),
+        }
+    )
+    fig = charts.median_by_activity_figure(median, "KZ-1", 2025, "en")
+    assert fig is not None
+    labels = list(fig.data[0].y)
+    assert labels[0] == "Education"  # short names stay on one line
+    assert labels[1].count("<br>") == 1
+    assert all(len(line) <= charts.LABEL_WRAP_WIDTH for line in labels[1].split("<br>"))
+
+
+def test_bar_labels_have_a_fixed_right_margin_so_they_are_not_clipped() -> None:
+    """Regression: labels printed after the longest bars were cut off in narrow columns."""
+    median = charts.median_by_activity_figure(median_df(), "KZ-1", 2025, "en")
+    bars = charts.regional_bar_figure(make_snapshot(), 100.0, filters(), NAMES, "en")
+    assert median is not None
+    assert median.layout.margin.r >= 80 and bars.layout.margin.r >= 80
 
 
 def test_median_by_activity_is_none_without_data() -> None:
